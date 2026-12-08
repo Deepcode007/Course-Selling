@@ -50,3 +50,113 @@ export const invitationStatusEnum = pgEnum("invitation_status", [
     "EXPIRED",
     "REVOKED",
 ]);
+
+// --- Phase 2: Courses ---
+export const courseStatusEnum = pgEnum("course_status", [
+    "DRAFT",
+    "PUBLISHED",
+    "ARCHIVED",
+]);
+
+export const courseVisibilityEnum = pgEnum("course_visibility", [
+    "PUBLIC",
+    "UNLISTED",
+    "PRIVATE",
+]);
+
+export const courseDifficultyEnum = pgEnum("course_difficulty", [
+    "BEGINNER",
+    "INTERMEDIATE",
+    "ADVANCED",
+    "ALL_LEVELS",
+]);
+
+export const instructorTypeEnum = pgEnum("instructor_type", [
+    "LEAD",
+    "CO_INSTRUCTOR",
+    "GUEST",
+]);
+
+export const lessonContentTypeEnum = pgEnum("lesson_content_type", [
+    "VIDEO",
+    "TEXT",
+    "PDF",
+    "CODE",
+    "QUIZ",
+    "ASSIGNMENT",
+]);
+
+export const lessonStatusEnum = pgEnum("lesson_status", [
+    "DRAFT",
+    "PUBLISHED",
+]);
+
+// --- Phase 3: Enrolment & Learning ---
+export const enrolmentStatusEnum = pgEnum("enrolment_status", [
+    "ACTIVE",
+    "COMPLETED",
+    "REVOKED",
+    "EXPIRED",
+]);
+
+// --- Phase 4: Commerce & Financial Ledger ---
+export const financialAccountTypeEnum = pgEnum("financial_account_type", [
+    "STUDENT_WALLET",
+    "ORGANISATION_EARNINGS",
+    "PLATFORM_REVENUE",
+    "PAYMENT_CLEARING",
+]);
+
+export const financialAccountStatusEnum = pgEnum("financial_account_status", [
+    "ACTIVE",
+    "FROZEN",
+    "CLOSED",
+]);
+
+export const purchaseStatusEnum = pgEnum("purchase_status", [
+    "PENDING",
+    "COMPLETED",
+    "FAILED",
+    "REFUNDED",
+]);
+
+export const paymentMethodEnum = pgEnum("payment_method", [
+    "WALLET",
+    "DIRECT",
+]);
+
+export const paymentStatusEnum = pgEnum("payment_status", [
+    "PENDING",
+    "PROCESSING",
+    "SUCCEEDED",
+    "FAILED",
+    "CANCELLED",
+    "REFUNDED",
+]);
+
+export const transactionEventTypeEnum = pgEnum("transaction_event_type", [
+    "WALLET_TOPUP",
+    "COURSE_PURCHASE",
+    "REFUND_REVERSAL",
+    "CREATOR_PAYOUT",
+]);
+
+export const ledgerEntryTypeEnum = pgEnum("ledger_entry_type", [
+    "DEBIT",
+    "CREDIT",
+]);
+
+export const refundStatusEnum = pgEnum("refund_status", [
+    "PENDING",
+    "COMPLETED",
+    "REJECTED",
+]);
+
+export const payoutStatusEnum = pgEnum("payout_status", [
+    "PENDING",
+    "APPROVED",
+    "PROCESSING",
+    "COMPLETED",
+    "REJECTED",
+    "FAILED",
+]);
