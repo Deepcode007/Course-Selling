@@ -160,3 +160,57 @@ export const payoutStatusEnum = pgEnum("payout_status", [
     "REJECTED",
     "FAILED",
 ]);
+
+// --- Phase 5: Notifications & Support (Domain 6) ---
+export const notificationChannelEnum = pgEnum("notification_channel", [
+    "IN_APP",
+    "EMAIL",
+]);
+
+export const supportTicketStatusEnum = pgEnum("support_ticket_status", [
+    "OPEN",
+    "IN_PROGRESS",
+    "WAITING_ON_USER",
+    "RESOLVED",
+    "CLOSED",
+]);
+
+export const supportTicketPriorityEnum = pgEnum("support_ticket_priority", [
+    "LOW",
+    "MEDIUM",
+    "HIGH",
+    "URGENT",
+]);
+
+// --- Phase 5: Administration & Moderation (Domain 8) ---
+export const courseReportReasonEnum = pgEnum("course_report_reason", [
+    "SPAM",
+    "MISLEADING",
+    "COPYRIGHT",
+    "INAPPROPRIATE",
+    "BROKEN_CONTENT",
+    "OTHER",
+]);
+
+export const courseReportStatusEnum = pgEnum("course_report_status", [
+    "OPEN",
+    "UNDER_REVIEW",
+    "RESOLVED",
+    "DISMISSED",
+]);
+
+// --- Phase 5: Media Assets (Domain 9) ---
+export const mediaAssetTypeEnum = pgEnum("media_asset_type", [
+    "VIDEO",
+    "IMAGE",
+    "DOCUMENT",
+    "AUDIO",
+]);
+
+export const mediaAssetStatusEnum = pgEnum("media_asset_status", [
+    "UPLOADING",
+    "PROCESSING",
+    "READY",
+    "FAILED",
+    "DELETED",
+]);
