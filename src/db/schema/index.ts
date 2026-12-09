@@ -7,3 +7,4 @@ export * from "./finance";
 export * from "./learning";
 export * from "./notifications";
 export * from "./analytics";
+export * from "./administration";
