@@ -8,3 +8,4 @@ export * from "./learning";
 export * from "./notifications";
 export * from "./analytics";
 export * from "./administration";
+export * from "./media";
