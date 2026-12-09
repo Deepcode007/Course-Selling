@@ -5,3 +5,4 @@ export * from "./organisations";
 export * from "./courses";
 export * from "./finance";
 export * from "./learning";
+export * from "./notifications";
