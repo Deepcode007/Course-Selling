@@ -44,10 +44,12 @@ export const enrolments = pgTable(
             .notNull(),
     },
     (table) => [
-        // BR-07: Enforce at most ONE active enrolment per student + course
-        uniqueIndex("enrolments_unique_active_student_course_uq")
+        // BR-07: Enforce at most ONE owned enrolment per student + course.
+        // COMPLETED still grants lifetime access, so exclude only REVOKED so a
+        // refunded course can be re-purchased.
+        uniqueIndex("enrolments_unique_owned_student_course_uq")
             .on(table.studentUserId, table.courseId)
-            .where(sql`${table.status} = 'ACTIVE'`),
+            .where(sql`${table.status} IN ('ACTIVE', 'COMPLETED')`),
         index("enrolments_student_idx").on(table.studentUserId),
         index("enrolments_course_idx").on(table.courseId),
     ]

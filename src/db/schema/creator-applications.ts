@@ -2,6 +2,7 @@ import { relations } from "drizzle-orm";
 import
 {
     index,
+    integer,
     pgTable,
     text,
     timestamp,
@@ -55,6 +56,7 @@ export const creatorApplicationReviews = pgTable(
             .notNull()
             .references(() => adminUsers.id, { onDelete: "restrict" }),
         decision: applicationReviewDecisionEnum("decision").notNull(),
+        approvedCommissionBps: integer("approved_commission_bps"),
         notes: text("notes"),
         createdAt: timestamp("created_at", { withTimezone: true })
             .defaultNow()

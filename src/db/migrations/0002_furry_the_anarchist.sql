@@ -1,0 +1,2 @@
+DROP INDEX "enrolments_unique_active_student_course_uq";--> statement-breakpoint
+CREATE UNIQUE INDEX "enrolments_unique_owned_student_course_uq" ON "enrolments" USING btree ("student_user_id","course_id") WHERE "enrolments"."status" IN ('ACTIVE', 'COMPLETED');

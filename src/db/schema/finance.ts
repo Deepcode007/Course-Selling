@@ -1,31 +1,31 @@
 import { relations, sql } from "drizzle-orm";
 import
-    {
-        bigint,
-        boolean,
-        check,
-        index,
-        integer,
-        pgTable,
-        text,
-        timestamp,
-        uniqueIndex,
-        uuid,
-        varchar,
-    } from "drizzle-orm/pg-core";
+{
+    bigint,
+    boolean,
+    check,
+    index,
+    integer,
+    pgTable,
+    text,
+    timestamp,
+    uniqueIndex,
+    uuid,
+    varchar,
+} from "drizzle-orm/pg-core";
 import { courses } from "./courses";
 import
-    {
-        financialAccountStatusEnum,
-        financialAccountTypeEnum,
-        ledgerEntryTypeEnum,
-        paymentMethodEnum,
-        paymentStatusEnum,
-        payoutStatusEnum,
-        purchaseStatusEnum,
-        refundStatusEnum,
-        transactionEventTypeEnum,
-    } from "./enums";
+{
+    financialAccountStatusEnum,
+    financialAccountTypeEnum,
+    ledgerEntryTypeEnum,
+    paymentMethodEnum,
+    paymentStatusEnum,
+    payoutStatusEnum,
+    purchaseStatusEnum,
+    refundStatusEnum,
+    transactionEventTypeEnum,
+} from "./enums";
 import { adminUsers, creatorUsers, studentUsers } from "./identity";
 import { organisations } from "./organisations";
 
@@ -70,21 +70,28 @@ export const financialAccounts = pgTable(
     ]
 );
 
-// Configurable commission split (basis points: 1500 = 15.00% platform commission)
+// Configurable commission split
 export const commissionRules = pgTable(
     "commission_rules",
     {
         id: uuid("id").defaultRandom().primaryKey(),
-        organisationId: uuid("organisation_id").references(() => organisations.id, {
-            onDelete: "cascade",
-        }),
+        organisationId: uuid("organisation_id")
+            .notNull()
+            .references(() => organisations.id, { onDelete: "cascade" }),
+        // NULL = org-wide rule; set = optional override for a specific course
         courseId: uuid("course_id").references(() => courses.id, {
             onDelete: "cascade",
         }),
-        platformCommissionBps: integer("platform_commission_bps")
-            .default(1500)
-            .notNull(),
+        // Required — no default. Basis points: 1000 = 10%, 1500 = 15%, 2000 = 20%
+        platformCommissionBps: integer("platform_commission_bps").notNull(),
+        setByAdminId: uuid("set_by_admin_id")
+            .notNull()
+            .references(() => adminUsers.id, { onDelete: "restrict" }),
+        notes: text("notes"), // e.g. "Launch partner 10% deal"
         isActive: boolean("is_active").default(true).notNull(),
+        effectiveFrom: timestamp("effective_from", { withTimezone: true })
+            .defaultNow()
+            .notNull(),
         createdAt: timestamp("created_at", { withTimezone: true })
             .defaultNow()
             .notNull(),
@@ -94,8 +101,15 @@ export const commissionRules = pgTable(
             "commission_bps_range_chk",
             sql`${table.platformCommissionBps} >= 0 AND ${table.platformCommissionBps} <= 10000`
         ),
+        // Guarantees at most ONE active org-wide commission rule
+        uniqueIndex("commission_rules_active_org_uq")
+            .on(table.organisationId)
+            .where(sql`${table.isActive} = true AND ${table.courseId} IS NULL`),
+        // Guarantees at most ONE active override per course
+        uniqueIndex("commission_rules_active_course_uq")
+            .on(table.courseId)
+            .where(sql`${table.isActive} = true AND ${table.courseId} IS NOT NULL`),
         index("commission_rules_org_idx").on(table.organisationId),
-        index("commission_rules_course_idx").on(table.courseId),
     ]
 );
 
