@@ -2,21 +2,18 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 
 ## Getting Started
 
-First, run the development server:
+Copy `.env.example` to `.env` if you do not already have one. For an existing `.env`, add the auth variables from the example. Set `DATABASE_URL` to your PostgreSQL database and set `BETTER_AUTH_URL` and `NEXT_PUBLIC_APP_URL` to the origin that serves the app. Each portal requires a distinct signing secret. Generate fresh secrets for deployment.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+bun install
+bun run db:migrate
+bun run db:seed
+bun run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) to browse creator storefronts, with a student library at `/student/learning` and creator onboarding at `/creator/onboarding`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Use the `SEED_ADMIN_*` values to provision the initial admin account with `bun run db:seed`. Open `/admin/login` directly to sign in. Repeat runs preserve the admin’s existing password.
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 

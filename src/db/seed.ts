@@ -1,6 +1,14 @@
-import { getEnv } from "@/env";
+import { hashPassword } from "better-auth/crypto";
+import { eq } from "drizzle-orm";
+import { z } from "zod";
 import { db } from "./index";
-import { adminUsers, courseCategories, financialAccounts, permissions, } from "./schema";
+import { adminAuthAccounts, adminUsers, courseCategories, financialAccounts, permissions } from "./schema";
+
+const adminSeedEnv = z.object({
+    SEED_ADMIN_EMAIL: z.email().max(255).transform((email) => email.toLowerCase()),
+    SEED_ADMIN_NAME: z.string().trim().min(1).max(150),
+    SEED_ADMIN_PASSWORD: z.string().min(12).max(128),
+});
 
 export const PERMISSIONS_CATALOG = [
     // Organisation
@@ -146,6 +154,12 @@ const STARTER_CATEGORIES = [
 
 async function seed()
 {
+    const {
+        SEED_ADMIN_EMAIL: adminEmail,
+        SEED_ADMIN_NAME: adminName,
+        SEED_ADMIN_PASSWORD: adminPassword,
+    } = adminSeedEnv.parse(process.env);
+
     console.log("Seeding Course Platform database...");
 
     // 1. Seed global RBAC permissions catalog
@@ -186,36 +200,23 @@ async function seed()
     console.log(`✔ Starter course categories synced (${STARTER_CATEGORIES.length})`);
 
     // 4. Seed initial Platform Admin account
-    const adminEmail =
-        getEnv().SEED_ADMIN_EMAIL ?? "admin@courseplatform.local";
-    const adminPassword =
-        getEnv().SEED_ADMIN_PASSWORD ?? "ChangeMeImmediately!123";
-    const adminName = getEnv().SEED_ADMIN_NAME ?? "Platform Super Admin";
+    const password = await hashPassword(adminPassword);
+    await db.transaction(async (tx) => {
+        await tx.insert(adminUsers)
+            .values({ email: adminEmail, fullName: adminName, emailVerified: true })
+            .onConflictDoNothing({ target: adminUsers.email });
 
-    if (!getEnv().SEED_ADMIN_PASSWORD)
-    {
-        console.warn(
-            "⚠ Using default dev password for Platform Admin. Set SEED_ADMIN_PASSWORD in .env.local for non-local environments."
-        );
-    }
+        const [admin] = await tx.select({ id: adminUsers.id })
+            .from(adminUsers)
+            .where(eq(adminUsers.email, adminEmail));
 
-    const passwordHash = await Bun.password.hash(adminPassword, {
-        algorithm: "argon2id",
-        memoryCost: 65536,
-        timeCost: 3,
+        await tx.insert(adminAuthAccounts)
+            .values({ userId: admin.id, accountId: admin.id, providerId: "credential", password })
+            .onConflictDoNothing({
+                target: [adminAuthAccounts.providerId, adminAuthAccounts.accountId],
+            });
     });
-
-    await db
-        .insert(adminUsers)
-        .values({
-            email: adminEmail.toLowerCase(),
-            passwordHash,
-            fullName: adminName,
-            mfaEnabled: false,
-            status: "ACTIVE",
-        })
-        .onConflictDoNothing({ target: adminUsers.email });
-    console.log(`✔ Initial Platform Admin ensured (${adminEmail.toLowerCase()})`);
+    console.log(`✔ Initial Platform Admin ensured (${adminEmail})`);
 
     console.log("Seeding complete.");
 }

@@ -1,8 +1,15 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+  --background: #f5f7f3;
+  --foreground: #18251f;
+  --surface: #fff;
+  --border: #d7dfd8;
+  --muted: #4a5d53;
+  --accent: #145a43;
+  --accent-hover: #0c4734;
+  --error: #9c2020;
 }
 
 @theme inline {
@@ -14,13 +21,169 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    color-scheme: dark;
+    --background: #121b17;
+    --foreground: #f1f8f2;
+    --surface: #1b2821;
+    --border: #44594c;
+    --muted: #bbcfc1;
+    --accent: #a7e4c6;
+    --accent-hover: #c1eed7;
+    --error: #ffb4ad;
   }
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), sans-serif;
 }
+
+h1, h2, h3 {
+  font-weight: 650;
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+}
+
+h1 { font-size: clamp(2rem, 5vw, 3.75rem); }
+h2 { font-size: 1.5rem; }
+h3 { font-size: 1.125rem; }
+.muted { color: var(--muted); }
+.form-error { color: var(--error); }
+
+:where(a, button, input, textarea):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.public-header, .portal-shell {
+  width: min(100% - 2rem, 68rem);
+  margin-inline: auto;
+}
+
+.public-header, .portal-heading, .portal-actions, .public-header nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.public-header, .portal-heading {
+  justify-content: space-between;
+}
+
+.public-header {
+  padding-block: 1.25rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.public-header nav {
+  gap: 1.25rem;
+}
+
+.brand-link {
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+
+.public-header a:hover, .brand-link:hover, .text-link {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.text-link { color: var(--accent); }
+
+.portal-shell {
+  padding-block: clamp(2rem, 7vw, 5rem);
+}
+
+.portal-hero {
+  display: grid;
+  gap: 1rem;
+  margin-bottom: clamp(2rem, 7vw, 5rem);
+  max-width: 46rem;
+}
+
+.portal-stack, .portal-card, .portal-form, .auth-shell {
+  display: grid;
+  gap: 1rem;
+}
+
+.portal-stack { gap: 1.5rem; }
+
+.auth-shell {
+  max-width: 30rem;
+}
+
+.portal-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1rem;
+  align-items: stretch;
+}
+
+.portal-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0.9rem;
+  padding: clamp(1rem, 4vw, 2rem);
+  overflow-wrap: anywhere;
+}
+
+.portal-form {
+  margin-block: 0.5rem;
+}
+
+.portal-form label, .portal-field {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.portal-form label {
+  font-size: 0.9375rem;
+  font-weight: 550;
+}
+
+.portal-form input, .portal-form textarea {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 0.45rem;
+  background: var(--background);
+  color: var(--foreground);
+  font-size: 1rem;
+}
+
+.portal-field span {
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.portal-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.6rem 1rem;
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  background: var(--accent);
+  color: var(--surface);
+  font-size: 0.9375rem;
+  font-weight: 650;
+  text-align: center;
+  cursor: pointer;
+}
+
+.portal-button:hover { background: var(--accent-hover); }
+.portal-button:disabled { opacity: 0.7; cursor: wait; }
+
+.portal-button.secondary {
+  background: var(--surface);
+  color: var(--foreground);
+  border-color: var(--border);
+}
+
+.portal-button.secondary:hover { border-color: var(--accent); }
