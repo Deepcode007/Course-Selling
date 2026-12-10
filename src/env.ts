@@ -10,6 +10,8 @@ const authEnvSchema = z.object({
     STUDENT_AUTH_SECRET: z.string().min(32),
     CREATOR_AUTH_SECRET: z.string().min(32),
     ADMIN_AUTH_SECRET: z.string().min(32),
+    GOOGLE_CLIENT_ID: z.string().trim().optional(),
+    GOOGLE_CLIENT_SECRET: z.string().trim().optional(),
 }).refine(
     ({ STUDENT_AUTH_SECRET, CREATOR_AUTH_SECRET, ADMIN_AUTH_SECRET }) =>
         new Set([STUDENT_AUTH_SECRET, CREATOR_AUTH_SECRET, ADMIN_AUTH_SECRET]).size === 3,
@@ -28,3 +30,5 @@ export function getAuthEnv()
 {
     return (cachedAuthEnv ??= authEnvSchema.parse(process.env));
 }
+
+export type AuthEnv = ReturnType<typeof getAuthEnv>;

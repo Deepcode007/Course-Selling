@@ -1,19 +1,19 @@
 export const portals = {
     student: {
         basePath: "/api/auth/student",
-        cookiePrefix: "course-student",
+        cookiePrefix: "student_auth",
         login: "/student/login",
         home: "/student/learning",
     },
     creator: {
         basePath: "/api/auth/creator",
-        cookiePrefix: "course-creator",
+        cookiePrefix: "creator_auth",
         login: "/creator/login",
         home: "/creator/onboarding",
     },
     admin: {
         basePath: "/api/auth/admin",
-        cookiePrefix: "course-admin",
+        cookiePrefix: "admin_auth",
         login: "/admin/login",
         home: "/admin/dashboard",
     },
