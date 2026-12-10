@@ -1,6 +1,8 @@
+import { relations } from "drizzle-orm";
 import
 {
     type AnyPgColumn,
+    type AnyPgTable,
     bigint,
     boolean,
     index,
@@ -25,14 +27,14 @@ function timestamps()
     };
 }
 
-function userColumns()
+function userColumns(emailVerified = false)
 {
     return {
         id: uuid("id").defaultRandom().primaryKey(),
         email: varchar("email", { length: 255 }).notNull(),
         fullName: varchar("full_name", { length: 150 }).notNull(),
         avatarUrl: text("avatar_url"),
-        emailVerified: boolean("email_verified").default(false).notNull(),
+        emailVerified: boolean("email_verified").default(emailVerified).notNull(),
         status: userStatusEnum("status").default("ACTIVE").notNull(),
         ...timestamps(),
     };
@@ -54,20 +56,22 @@ export const creatorUsers = pgTable(
 export const adminUsers = pgTable(
     "admin_users",
     {
-        ...userColumns(),
-        mfaEnabled: boolean("mfa_enabled").default(false).notNull(),
-        mfaSecret: text("mfa_secret"),
+        ...userColumns(true),
+        twoFactorEnabled: boolean("two_factor_enabled").default(false).notNull(),
     },
     (table) => [uniqueIndex("admin_users_email_uq").on(table.email)],
 );
 
-function authTables(portal: "student" | "creator" | "admin", userId: () => AnyPgColumn)
+function createPortalAuthTables<Prefix extends "student" | "creator" | "admin", UserTableName extends string>(
+    prefix: Prefix,
+    userTable: AnyPgTable<{ name: UserTableName }> & { id: AnyPgColumn<{ tableName: UserTableName }> },
+)
 {
     const session = pgTable(
-        `${portal}_sessions`,
+        `${prefix}_sessions`,
         {
             id: uuid("id").defaultRandom().primaryKey(),
-            userId: uuid("user_id").notNull().references(userId, { onDelete: "cascade" }),
+            userId: uuid("user_id").notNull().references(() => userTable.id, { onDelete: "cascade" }),
             token: text("token").notNull(),
             expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
             ipAddress: text("ip_address"),
@@ -75,16 +79,16 @@ function authTables(portal: "student" | "creator" | "admin", userId: () => AnyPg
             ...timestamps(),
         },
         (table) => [
-            uniqueIndex(`${portal}_sessions_token_uq`).on(table.token),
-            index(`${portal}_sessions_user_idx`).on(table.userId),
+            uniqueIndex(`${prefix}_sessions_token_uq`).on(table.token),
+            index(`${prefix}_sessions_user_idx`).on(table.userId),
         ],
     );
 
     const account = pgTable(
-        `${portal}_auth_accounts`,
+        `${prefix}_accounts`,
         {
             id: uuid("id").defaultRandom().primaryKey(),
-            userId: uuid("user_id").notNull().references(userId, { onDelete: "cascade" }),
+            userId: uuid("user_id").notNull().references(() => userTable.id, { onDelete: "cascade" }),
             accountId: text("account_id").notNull(),
             providerId: text("provider_id").notNull(),
             password: text("password"),
@@ -97,13 +101,13 @@ function authTables(portal: "student" | "creator" | "admin", userId: () => AnyPg
             ...timestamps(),
         },
         (table) => [
-            uniqueIndex(`${portal}_auth_accounts_provider_uq`).on(table.providerId, table.accountId),
-            index(`${portal}_auth_accounts_user_idx`).on(table.userId),
+            uniqueIndex(`${prefix}_accounts_provider_uq`).on(table.providerId, table.accountId),
+            index(`${prefix}_accounts_user_idx`).on(table.userId),
         ],
     );
 
     const verification = pgTable(
-        `${portal}_verifications`,
+        `${prefix}_verifications`,
         {
             id: uuid("id").defaultRandom().primaryKey(),
             identifier: text("identifier").notNull(),
@@ -111,11 +115,11 @@ function authTables(portal: "student" | "creator" | "admin", userId: () => AnyPg
             expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
             ...timestamps(),
         },
-        (table) => [index(`${portal}_verifications_identifier_idx`).on(table.identifier)],
+        (table) => [index(`${prefix}_verifications_identifier_idx`).on(table.identifier)],
     );
 
     const rateLimit = pgTable(
-        `${portal}_auth_rate_limits`,
+        `${prefix}_auth_rate_limits`,
         {
             id: uuid("id").defaultRandom().primaryKey(),
             key: text("key").notNull(),
@@ -123,31 +127,72 @@ function authTables(portal: "student" | "creator" | "admin", userId: () => AnyPg
             lastRequest: bigint("last_request", { mode: "number" }).notNull(),
         },
         (table) => [
-            uniqueIndex(`${portal}_auth_rate_limits_key_uq`).on(table.key),
-            index(`${portal}_auth_rate_limits_last_request_idx`).on(table.lastRequest),
+            uniqueIndex(`${prefix}_auth_rate_limits_key_uq`).on(table.key),
+            index(`${prefix}_auth_rate_limits_last_request_idx`).on(table.lastRequest),
         ],
     );
 
-    return { session, account, verification, rateLimit };
+    const userRelations = relations(userTable, ({ many }) => ({
+        sessions: many(session),
+        accounts: many(account),
+    }));
+    const sessionRelations = relations(session, ({ one }) => ({
+        user: one(userTable, { fields: [session.userId], references: [userTable.id] }),
+    }));
+    const accountRelations = relations(account, ({ one }) => ({
+        user: one(userTable, { fields: [account.userId], references: [userTable.id] }),
+    }));
+
+    return { session, account, verification, rateLimit, userRelations, sessionRelations, accountRelations };
 }
 
 export const {
     session: studentSessions,
-    account: studentAuthAccounts,
+    account: studentAccounts,
     verification: studentVerifications,
     rateLimit: studentAuthRateLimits,
-} = authTables("student", () => studentUsers.id);
+    userRelations: studentUsersRelations,
+    sessionRelations: studentSessionsRelations,
+    accountRelations: studentAccountsRelations,
+} = createPortalAuthTables("student", studentUsers);
 
 export const {
     session: creatorSessions,
-    account: creatorAuthAccounts,
+    account: creatorAccounts,
     verification: creatorVerifications,
     rateLimit: creatorAuthRateLimits,
-} = authTables("creator", () => creatorUsers.id);
+    userRelations: creatorUsersRelations,
+    sessionRelations: creatorSessionsRelations,
+    accountRelations: creatorAccountsRelations,
+} = createPortalAuthTables("creator", creatorUsers);
 
 export const {
     session: adminSessions,
-    account: adminAuthAccounts,
+    account: adminAccounts,
     verification: adminVerifications,
     rateLimit: adminAuthRateLimits,
-} = authTables("admin", () => adminUsers.id);
+    userRelations: adminUsersRelations,
+    sessionRelations: adminSessionsRelations,
+    accountRelations: adminAccountsRelations,
+} = createPortalAuthTables("admin", adminUsers);
+
+export const adminTwoFactors = pgTable(
+    "admin_two_factors",
+    {
+        id: uuid("id").defaultRandom().primaryKey(),
+        userId: uuid("user_id").notNull().references(() => adminUsers.id, { onDelete: "cascade" }),
+        secret: text("secret").notNull(),
+        backupCodes: text("backup_codes").notNull(),
+        verified: boolean("verified").default(true).notNull(),
+        failedVerificationCount: integer("failed_verification_count").default(0).notNull(),
+        lockedUntil: timestamp("locked_until", { withTimezone: true }),
+    },
+    (table) => [
+        index("admin_two_factors_user_idx").on(table.userId),
+        index("admin_two_factors_secret_idx").on(table.secret),
+    ],
+);
+
+export const adminTwoFactorsRelations = relations(adminTwoFactors, ({ one }) => ({
+    user: one(adminUsers, { fields: [adminTwoFactors.userId], references: [adminUsers.id] }),
+}));

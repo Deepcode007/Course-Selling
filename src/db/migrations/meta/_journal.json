@@ -43,6 +43,13 @@
       "when": 1796909774397,
       "tag": "0005_isolated_portal_auth",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796911993519,
+      "tag": "0006_betterauth_portal_schema",
+      "breakpoints": true
     }
   ]
 }

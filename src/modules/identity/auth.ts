@@ -3,9 +3,9 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError } from "better-auth/api";
 import { db } from "@/db";
 import {
-    adminAuthAccounts, adminAuthRateLimits, adminSessions, adminUsers, adminVerifications,
-    creatorAuthAccounts, creatorAuthRateLimits, creatorSessions, creatorUsers, creatorVerifications,
-    studentAuthAccounts, studentAuthRateLimits, studentSessions, studentUsers, studentVerifications,
+    adminAccounts, adminAuthRateLimits, adminSessions, adminUsers, adminVerifications,
+    creatorAccounts, creatorAuthRateLimits, creatorSessions, creatorUsers, creatorVerifications,
+    studentAccounts, studentAuthRateLimits, studentSessions, studentUsers, studentVerifications,
 } from "@/db/schema/identity";
 import { getAuthEnv } from "@/env";
 import { type Portal, portals } from "./portals";
@@ -13,21 +13,21 @@ import { type Portal, portals } from "./portals";
 const schemas = {
     student: {
         user: studentUsers,
-        account: studentAuthAccounts,
+        account: studentAccounts,
         session: studentSessions,
         verification: studentVerifications,
         rateLimit: studentAuthRateLimits,
     },
     creator: {
         user: creatorUsers,
-        account: creatorAuthAccounts,
+        account: creatorAccounts,
         session: creatorSessions,
         verification: creatorVerifications,
         rateLimit: creatorAuthRateLimits,
     },
     admin: {
         user: adminUsers,
-        account: adminAuthAccounts,
+        account: adminAccounts,
         session: adminSessions,
         verification: adminVerifications,
         rateLimit: adminAuthRateLimits,
