@@ -1,10 +1,10 @@
 import { Suspense } from "react";
 import { SignOutButton } from "@/modules/identity/auth-form";
-import { requirePortalSession } from "@/modules/identity/session";
+import { requireAdmin } from "@/modules/identity/guards";
 
 async function AdminDashboard()
 {
-    const { user } = await requirePortalSession("admin");
+    const { user } = await requireAdmin();
 
     return (
         <main className="portal-shell">

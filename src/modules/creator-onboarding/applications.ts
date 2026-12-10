@@ -1,6 +1,6 @@
 import { and, desc, eq } from "drizzle-orm";
 import { z } from "zod";
-import { db } from "@/db";
+import type { Database } from "@/db";
 import { creatorApplications, creatorUsers } from "@/db/schema";
 
 export const applicationFields = z.object({
@@ -9,18 +9,19 @@ export const applicationFields = z.object({
     bio: z.string().trim().min(1).max(5000),
 });
 
-export async function getCreatorApplication(creatorId: string)
+export async function getCreatorApplication(creatorId: string, database: Pick<Database, "select">)
 {
-    const [application] = await db.select()
+    const applications = await database.select()
         .from(creatorApplications)
         .where(eq(creatorApplications.creatorUserId, creatorId))
         .orderBy(desc(creatorApplications.createdAt), desc(creatorApplications.id))
         .limit(1);
-    return application;
+    return applications.at(0);
 }
 
 export async function submitApplication(creatorId: string, fields: z.infer<typeof applicationFields>)
 {
+    const { db } = await import("@/db");
     return db.transaction(async (tx) => {
         // Serialize submissions by the same creator before checking for an open application.
         const [creator] = await tx.select({ id: creatorUsers.id })

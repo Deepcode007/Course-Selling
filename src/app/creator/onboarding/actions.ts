@@ -2,11 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 import { applicationFields, submitApplication } from "@/modules/creator-onboarding/applications";
-import { requirePortalSession } from "@/modules/identity/session";
+import { requireCreator } from "@/modules/identity/guards";
 
 export async function applyForStorefront(_state: string, fields: FormData)
 {
-    const { user } = await requirePortalSession("creator");
+    const { user } = await requireCreator();
     const result = applicationFields.safeParse(Object.fromEntries(fields));
     if (!result.success) return "Enter a storefront name, a valid address, and a description.";
 

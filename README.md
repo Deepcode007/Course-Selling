@@ -11,9 +11,13 @@ bun run db:seed
 bun run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) to browse creator storefronts, with a student library at `/student/learning` and creator onboarding at `/creator/onboarding`.
+Open [http://localhost:3000](http://localhost:3000) to browse creator storefronts. Students register at `/signup`, sign in at `/login`, and access their library and wallet at `/student/learning`. Set both `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` to offer Google sign-in.
 
-Use the `SEED_ADMIN_*` values to provision the initial admin account with `bun run db:seed`. Open `/admin/login` directly to sign in. Repeat runs preserve the admin’s existing password.
+Creators use `/creator/signup` and `/creator/login`. The creator dashboard at `/creator/dashboard` requires an active organisation membership. Creators without one are directed to `/creator/onboarding` to submit or review their application.
+
+Use the `SEED_ADMIN_*` values to provision the initial admin account with `bun run db:seed`. Open `/admin/login` directly to sign in. Repeat runs preserve the admin’s existing password. When two-factor authentication is enabled for the account, sign-in prompts for an authenticator code.
+
+Run `bun test` for the PostgreSQL integration tests. To use a separate migrated database, set `TEST_DATABASE_URL`.
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 

@@ -7,7 +7,7 @@ export function PublicHeader()
             <Link href="/" className="brand-link">Course Platform</Link>
             <nav aria-label="Main navigation">
                 <Link href="/student/learning">My learning</Link>
-                <Link href="/creator/onboarding">Teach here</Link>
+                <Link href="/creator/signup">Teach here</Link>
             </nav>
         </header>
     );

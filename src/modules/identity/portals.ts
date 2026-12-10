@@ -2,14 +2,16 @@ export const portals = {
     student: {
         basePath: "/api/auth/student",
         cookiePrefix: "student_auth",
-        login: "/student/login",
+        login: "/login",
+        signup: "/signup",
         home: "/student/learning",
     },
     creator: {
         basePath: "/api/auth/creator",
         cookiePrefix: "creator_auth",
         login: "/creator/login",
-        home: "/creator/onboarding",
+        signup: "/creator/signup",
+        home: "/creator/dashboard",
     },
     admin: {
         basePath: "/api/auth/admin",
@@ -24,9 +26,4 @@ export type Portal = keyof typeof portals;
 export function portalByName(name: string): Portal | undefined
 {
     return Object.hasOwn(portals, name) ? (name as Portal) : undefined;
-}
-
-export function studentDestination(value: string | undefined)
-{
-    return value && /^\/creators\/[\w-]{1,150}$/.test(value) ? value : portals.student.home;
 }

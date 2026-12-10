@@ -3,12 +3,12 @@ import { Suspense } from "react";
 import { PublicHeader } from "@/app/public-header";
 import { formatWalletBalance, listStudentWallets } from "@/modules/finance/student-wallet";
 import { SignOutButton } from "@/modules/identity/auth-form";
-import { requirePortalSession } from "@/modules/identity/session";
+import { requireStudent } from "@/modules/identity/guards";
 import { listStudentCourses } from "@/modules/learning/library";
 
 async function StudentLibrary()
 {
-    const { user } = await requirePortalSession("student");
+    const { user } = await requireStudent("/student/learning");
     const [courses, wallets] = await Promise.all([listStudentCourses(user.id), listStudentWallets(user.id)]);
 
     return (

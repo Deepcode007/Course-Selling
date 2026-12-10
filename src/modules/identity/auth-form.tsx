@@ -1,19 +1,23 @@
 "use client";
 
 import { type FormEvent, useState } from "react";
-import { getAuthClient } from "./auth-client";
+import { adminAuthClient, creatorAuthClient, studentAuthClient } from "@/lib/auth-client";
 import { type Portal, portals } from "./portals";
 
+const clients = { student: studentAuthClient, creator: creatorAuthClient, admin: adminAuthClient };
+
 export function AuthForm({
-    portal, mode, destination,
+    portal, mode, destination, showGoogle,
 }: {
     portal: Portal;
     mode: "login" | "signup";
     destination: string;
+    showGoogle: boolean;
 })
 {
     const [error, setError] = useState("");
     const [pending, setPending] = useState(false);
+    const [needsTwoFactor, setNeedsTwoFactor] = useState(false);
     const signup = mode === "signup";
 
     async function submit(event: FormEvent<HTMLFormElement>)
@@ -26,13 +30,19 @@ export function AuthForm({
         setError("");
 
         try {
-            const client = getAuthClient(portal);
-            const result = signup
-                ? await client.signUp.email({ email, password, name: String(fields.get("name")).trim() })
-                : await client.signIn.email({ email, password, rememberMe: portal !== "admin" });
+            const client = clients[portal];
+            const result = needsTwoFactor
+                ? await adminAuthClient.twoFactor.verifyTotp({ code: String(fields.get("code")).trim() })
+                : signup
+                    ? await client.signUp.email({ email, password, name: String(fields.get("name")).trim(), callbackURL: destination })
+                    : await client.signIn.email({ email, password, rememberMe: portal !== "admin", callbackURL: destination });
 
             if (result.error) {
                 setError(result.error.message ?? "Authentication failed. Try again.");
+                return;
+            }
+            if (portal === "admin" && result.data && "twoFactorRedirect" in result.data && result.data.twoFactorRedirect) {
+                setNeedsTwoFactor(true);
                 return;
             }
 
@@ -42,6 +52,35 @@ export function AuthForm({
         } finally {
             setPending(false);
         }
+    }
+
+    async function signInWithGoogle()
+    {
+        setPending(true);
+        setError("");
+        try {
+            const { error } = await studentAuthClient.signIn.social({ provider: "google", callbackURL: destination });
+            if (error) setError(error.message ?? "Google sign-in failed. Try again.");
+        } catch {
+            setError("Could not reach the server. Try again.");
+        } finally {
+            setPending(false);
+        }
+    }
+
+    if (needsTwoFactor) {
+        return (
+            <form className="portal-form" method="post" onSubmit={submit} aria-busy={pending}>
+                <label>
+                    Authenticator code
+                    <input name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" required />
+                </label>
+                {error && <p className="form-error" role="alert">{error}</p>}
+                <button type="submit" className="portal-button" disabled={pending}>
+                    {pending ? "Verifying…" : "Verify code"}
+                </button>
+            </form>
+        );
     }
 
     return (
@@ -75,6 +114,11 @@ export function AuthForm({
             <button type="submit" className="portal-button" disabled={pending}>
                 {pending ? "Please wait…" : signup ? "Create account" : "Sign in"}
             </button>
+            {showGoogle && (
+                <button type="button" className="portal-button secondary" disabled={pending} onClick={signInWithGoogle}>
+                    Continue with Google
+                </button>
+            )}
         </form>
     );
 }
@@ -89,7 +133,7 @@ export function SignOutButton({ portal }: { portal: Portal })
         setPending(true);
         setError("");
         try {
-            const result = await getAuthClient(portal).signOut();
+            const result = await clients[portal].signOut();
             if (result.error) {
                 setError("Could not sign out. Try again.");
                 return;

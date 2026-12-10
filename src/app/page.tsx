@@ -33,8 +33,8 @@ export default function Home()
                     <h1>Find your next course</h1>
                     <p className="muted">Explore creator storefronts and keep all your courses in one learning library.</p>
                     <div className="portal-actions">
-                        <Link className="portal-button" href="/student/signup">Create a student account</Link>
-                        <Link className="portal-button secondary" href="/student/login">Sign in</Link>
+                        <Link className="portal-button" href="/signup">Create a student account</Link>
+                        <Link className="portal-button secondary" href="/login">Sign in</Link>
                     </div>
                 </section>
                 <section className="portal-stack" aria-labelledby="creators-title">

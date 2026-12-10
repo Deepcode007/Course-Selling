@@ -1,16 +1,22 @@
 import { getSessionCookie } from "better-auth/cookies";
 import { type NextRequest, NextResponse } from "next/server";
+import { getSafeCallbackUrl } from "@/lib/safe-redirect";
 import { portalByName, portals } from "@/modules/identity/portals";
 
 export function proxy(request: NextRequest)
 {
-    const portal = portalByName(request.nextUrl.pathname.split("/")[1]);
+    const { pathname, search } = request.nextUrl;
+    const portal = portalByName(pathname.split("/")[1]);
     if (portal && !getSessionCookie(request, { cookiePrefix: portals[portal].cookiePrefix })) {
-        return NextResponse.redirect(new URL(portals[portal].login, request.url));
+        const login = new URL(portals[portal].login, request.url);
+        if (portal === "student") {
+            login.searchParams.set("callbackURL", getSafeCallbackUrl(pathname + search, portals.student.home));
+        }
+        return NextResponse.redirect(login);
     }
     return NextResponse.next();
 }
 
 export const config = {
-    matcher: ["/student/learning/:path*", "/creator/onboarding/:path*", "/admin/dashboard/:path*"],
+    matcher: ["/student/:path*", "/creator/dashboard/:path*", "/admin", "/admin/((?!login/?$).*)"],
 };

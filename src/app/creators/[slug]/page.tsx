@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { PublicHeader } from "@/app/public-header";
 import { getPublicCreator } from "@/modules/courses/catalog";
-import { readPortalSession } from "@/modules/identity/session";
+import { getStudentSession } from "@/modules/identity/guards";
 
 async function CreatorStorefront({ params }: PageProps<"/creators/[slug]">)
 {
@@ -11,8 +11,8 @@ async function CreatorStorefront({ params }: PageProps<"/creators/[slug]">)
     const creator = await getPublicCreator(slug);
     if (!creator) notFound();
 
-    const session = await readPortalSession("student");
-    const returnQuery = `?next=${encodeURIComponent(`/creators/${slug}`)}`;
+    const session = await getStudentSession();
+    const query = { callbackURL: `/creators/${encodeURIComponent(slug)}` };
     return (
         <main className="portal-shell">
             <section className="portal-hero">
@@ -23,8 +23,8 @@ async function CreatorStorefront({ params }: PageProps<"/creators/[slug]">)
                         <Link className="portal-button" href="/student/learning">My learning</Link>
                     ) : (
                         <>
-                            <Link className="portal-button" href={`/student/signup${returnQuery}`}>Create a student account</Link>
-                            <Link className="portal-button secondary" href={`/student/login${returnQuery}`}>Student sign in</Link>
+                            <Link className="portal-button" href={{ pathname: "/signup", query }}>Create a student account</Link>
+                            <Link className="portal-button secondary" href={{ pathname: "/login", query }}>Student sign in</Link>
                         </>
                     )}
                 </div>
